@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Congrats Bunga! 🏆 Misi Anti Begadang Selesai</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    :root {
+      --cream-bg: #FDF8F0;
+      --cream-card: #FFFDF9;
+      --cream-soft: #F6ECDC;
+      --cream-border: #EAD8BE;
+      --cocoa-dark: #4A3728;
+      --cocoa-mid: #785D48;
+      --caramel: #D98A4E;
+      --caramel-dark: #B86B32;
+      --peach-pill: #FFE6D5;
+      --peach-text: #B8522A;
+      --sage-bg: #E6F4EA;
+      --sage-border: #A8D5B5;
+      --sage-text: #27673B;
+      --shadow-warm: 0 14px 35px rgba(74, 55, 40, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--cream-bg);
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(246, 195, 88, 0.16) 0%, transparent 38%),
+        radial-gradient(circle at 85% 80%, rgba(217, 138, 78, 0.14) 0%, transparent 42%);
+      color: var(--cocoa-dark);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px 16px 40px;
+    }
+
+    h1, h2, h3, .font-cute { font-family: 'Fredoka', cursive, sans-serif; }
+
+    .container { width: 100%; max-width: 450px; }
+
+    .card {
+      background: var(--cream-card);
+      border: 2px solid var(--cream-border);
+      border-radius: 28px;
+      padding: 28px 22px;
+      box-shadow: var(--shadow-warm);
+      animation: fadeUp 0.45s ease forwards;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .pill-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--peach-pill);
+      color: var(--peach-text);
+      font-weight: 800;
+      font-size: 0.76rem;
+      padding: 6px 13px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .card-title { font-size: 1.68rem; line-height: 1.24; margin-bottom: 12px; }
+
+    /* Amplop */
+    .envelope-box {
+      width: 186px; height: 128px;
+      margin: 20px auto 24px;
+      background: linear-gradient(145deg, #F5DFC1, #EBC89E);
+      border-radius: 18px;
+      position: relative;
+      cursor: pointer;
+      box-shadow: 0 12px 24px rgba(184, 107, 50, 0.18);
+      display: flex; align-items: center; justify-content: center;
+      transition: transform 0.25s ease;
+    }
+    .envelope-box:hover { transform: scale(1.04) rotate(-1.5deg); }
+    .envelope-flap {
+      position: absolute; top: 0; left: 0;
+      border-left: 93px solid transparent;
+      border-right: 93px solid transparent;
+      border-top: 72px solid #DFB27D;
+      border-radius: 18px 18px 0 0;
+      transform-origin: top;
+      transition: transform 0.45s ease;
+    }
+    .envelope-box.opening .envelope-flap { transform: rotateX(180deg); }
+    .wax-seal {
+      width: 50px; height: 50px; background: #D96B52; color: #FFFDF9;
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem; z-index: 2; border: 3px solid #F6C358;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--caramel), var(--caramel-dark));
+      color: #FFFDF9; border: none;
+      font-family: 'Fredoka', cursive, sans-serif;
+      font-size: 1.05rem; font-weight: 600;
+      padding: 14px 24px; border-radius: 999px;
+      cursor: pointer; width: 100%;
+      box-shadow: 0 8px 20px rgba(184, 107, 50, 0.24);
+    }
+
+    .message-box {
+      background: var(--cream-soft);
+      border-radius: 18px;
+      padding: 16px;
+      font-size: 0.92rem;
+      line-height: 1.65;
+      margin-bottom: 18px;
+      border: 1px dashed var(--cream-border);
+    }
+    .message-box p + p { margin-top: 10px; }
+
+    /* Tiket QR */
+    .ticket-box {
+      background: #FFFDF9;
+      border: 2px dashed var(--caramel);
+      border-radius: 22px;
+      padding: 20px 16px;
+      text-align: center;
+    }
+
+    .qr-frame {
+      background: #FFFFFF;
+      padding: 14px;
+      border-radius: 18px;
+      display: inline-block;
+      border: 2px solid var(--cream-border);
+      margin: 12px 0;
+    }
+
+    .live-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--cocoa-mid);
+      background: var(--cream-soft);
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-top: 8px;
+    }
+
+    .dot-pulse {
+      width: 8px; height: 8px;
+      background: #E09F3E;
+      border-radius: 50%;
+      animation: blink 1.2s infinite;
+    }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+
+    /* State Otomatis Berubah Setelah Di-Scan */
+    .scanned-success-box {
+      background: var(--sage-bg);
+      border: 2px solid var(--sage-border);
+      color: var(--sage-text);
+      border-radius: 22px;
+      padding: 24px 18px;
+      text-align: center;
+      animation: fadeUp 0.5s ease forwards;
+    }
+
+    .stamp-verified {
+      display: inline-block;
+      border: 3px solid #27673B;
+      padding: 5px 14px;
+      border-radius: 10px;
+      font-family: 'Fredoka', cursive, sans-serif;
+      font-weight: 700;
+      transform: rotate(-3deg);
+      margin-bottom: 12px;
+      background: #FFFFFF;
+    }
+
+    .reward-pill {
+      background: #FFFFFF;
+      border: 1.5px solid var(--sage-border);
+      border-radius: 14px;
+      padding: 12px;
+      margin: 14px 0;
+      color: var(--cocoa-dark);
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+  </style>
+</head>
+<body>
+
+  <main class="container">
+    <!-- VIEW 1: AMPLOP -->
+    <section id="view-envelope" class="card" style="text-align: center;">
+      <div style="font-size: 1.3rem; letter-spacing: 6px; margin-bottom: 8px;">🌸 🌙 🧸 🌸</div>
+      <span class="pill-tag">SPECIAL DELIVERY BUAT BUNGA</span>
+      <h1 class="card-title">Ada Surat Rahasia Nih, Bunga! 🌸</h1>
+      <p style="color: var(--cocoa-mid); font-size: 0.92rem; line-height: 1.55;">
+        Katanya ada yang baru aja lulus misi berat seminggu penuh tanpa begadang? Coba buka dulu amplopnya~
+      </p>
+
+      <div id="envelope-box" class="envelope-box" onclick="openEnvelope()">
+        <div class="envelope-flap"></div>
+        <div class="wax-seal">🌸</div>
+      </div>
+
+      <button class="btn-primary" onclick="openEnvelope()">Buka Amplop Kejutan 🎉</button>
+    </section>
+
+    <!-- VIEW 2: UCAPAN + QR CODE (Menunggu Scan) -->
+    <section id="view-qr" class="card" style="display: none;">
+      <div style="text-align: center;">
+        <span class="pill-tag">🏆 MISI 7 HARI ANTI BEGADANG: LULUS!</span>
+        <h1 class="card-title">Yeay!! Selamat Bunga! 🥳💤</h1>
+      </div>
+
+      <div class="message-box">
+        <p>
+          <strong>Resmi bebas dari gelar Duta Begadang!</strong> 👏✨ Bangga banget liat kamu kuat nahan godaan scroll HP tengah malem selama seminggu penuh.
+        </p>
+        <p>
+          Mata panda kamu sekarang resmi cuti panjang! Karena kamu udah nepatin janji, sekarang giliran aku yang nepatin janji reward-nya. 🤍
+        </p>
+      </div>
+
+      <div class="ticket-box">
+        <p class="font-cute" style="font-size: 1.12rem;">🎟️ TIKET CLAIM REWARD</p>
+        <p style="font-size: 0.82rem; color: var(--cocoa-mid); margin-top: 3px;">
+          Tunjukin QR ini ke aku buat di-scan. Layar ini bakal otomatis berubah pas udah ke-scan!
+        </p>
+
+        <div class="qr-frame">
+          <div id="qrcode"></div>
+        </div>
+
+        <div>
+          <span class="live-indicator">
+            <span class="dot-pulse"></span>
+            <span id="realtime-status">Menunggu di-scan oleh Nawal...</span>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: OTOMATIS MUNCUL SETELAH QR DI-SCAN -->
+    <section id="view-claimed" class="card" style="display: none;">
+      <div class="scanned-success-box">
+        <div class="stamp-verified">✓ SUDAH DI-SCAN &amp; SAH!</div>
+        <h2 class="card-title" style="color: #1F5430;">Yeay! Tiket Berhasil Di-Scan! 🎉💖</h2>
+        <p style="font-size: 0.9rem; line-height: 1.55;">
+          Voucher kamu baru aja diverifikasi langsung sama <strong>Nawal</strong>. Reward kamu resmi cair detik ini juga!
+        </p>
+
+        <div class="reward-pill">
+          <div style="font-size: 0.75rem; color: var(--cocoa-mid); margin-bottom: 3px;">🎁 REWARD YANG DICAIRKAN:</div>
+          <div id="claimed-reward-text">Jajan Favorit Bebas Pilih 🧋🍔</div>
+        </div>
+
+        <p id="claimed-time-text" style="font-size: 0.78rem; font-weight: 600;">
+          Diverifikasi pada: -
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // ================= KONFIGURASI SUPABASE =================
+    const SUPABASE_URL = "https://bkbcucwrtxxizdmjseva.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_ccW0Hd27cCesz4tWlu9g8Q_vkIW7ZQc";
+
+    // URL halaman scanner (scan.html)
+    const SCANNER_PAGE_URL = window.location.href.replace(/index\.html.*$/, "scan.html").replace(/\/$/, "/scan.html");
+    const TICKET_CODE = "BUNGA-NOBEGADANG-7D";
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    async function initRealtimeTicket() {
+      // 1. Cek status tiket saat ini di database
+      const { data } = await sb
+        .from("reward_tickets")
+        .select("*")
+        .eq("ticket_code", TICKET_CODE)
+        .single();
+
+      if (data && data.is_scanned) {
+        switchToClaimedView(data);
+        return;
+      }
+
+      // 2. Dengarkan perubahan secara REALTIME dari Supabase
+      sb.channel("ticket-watch-bunga")
+        .on(
+          "postgres_changes",
+          {
+            event: "UPDATE",
+            schema: "public",
+            table: "reward_tickets",
+            filter: `ticket_code=eq.${TICKET_CODE}`
+          },
+          (payload) => {
+            const updated = payload.new;
+            if (updated && updated.is_scanned) {
+              switchToClaimedView(updated);
+            }
+          }
+        )
+        .subscribe((status) => {
+          const el = document.getElementById("realtime-status");
+          if (status === "SUBSCRIBED" && el) {
+            el.textContent = "Live Terhubung • Siap Di-Scan!";
+          }
+        });
+    }
+
+    function openEnvelope() {
+      const box = document.getElementById("envelope-box");
+      box.classList.add("opening");
+
+      setTimeout(() => {
+        document.getElementById("view-envelope").style.display = "none";
+        document.getElementById("view-qr").style.display = "block";
+        generateQR();
+        fireConfetti();
+      }, 380);
+    }
+
+    function generateQR() {
+      const container = document.getElementById("qrcode");
+      container.innerHTML = "";
+      const targetUrl = `${SCANNER_PAGE_URL}?ticket=${encodeURIComponent(TICKET_CODE)}`;
+
+      new QRCode(container, {
+        text: targetUrl,
+        width: 175,
+        height: 175,
+        colorDark: "#4A3728",
+        colorLight: "#FFFFFF",
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    }
+
+    function switchToClaimedView(ticketData) {
+      document.getElementById("view-envelope").style.display = "none";
+      document.getElementById("view-qr").style.display = "none";
+      document.getElementById("view-claimed").style.display = "block";
+
+      document.getElementById("claimed-reward-text").textContent =
+        ticketData.selected_reward || "Jajan Favorit Bebas Pilih 🧋🍔";
+
+      if (ticketData.scanned_at) {
+        const dt = new Date(ticketData.scanned_at).toLocaleString("id-ID", {
+          day: "2-digit", month: "short", year: "numeric",
+          hour: "2-digit", minute: "2-digit"
+        });
+        document.getElementById("claimed-time-text").textContent = `Diverifikasi pada: ${dt} WIB`;
+      }
+
+      fireConfetti();
+    }
+
+    function fireConfetti() {
+      if (typeof confetti === "function") {
+        confetti({
+          particleCount: 75,
+          spread: 70,
+          origin: { y: 0.65 },
+          colors: ["#D98A4E", "#F6C358", "#8FB996", "#4A3728"]
+        });
+      }
+    }
+
+    initRealtimeTicket();
+  </script>
+</body>
+</html>
