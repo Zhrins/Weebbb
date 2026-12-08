@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scanner Reward Bunga 📲</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    :root {
+      --cream-bg: #FDF8F0;
+      --cream-card: #FFFDF9;
+      --cream-soft: #F6ECDC;
+      --cream-border: #EAD8BE;
+      --cocoa-dark: #4A3728;
+      --cocoa-mid: #785D48;
+      --caramel: #D98A4E;
+      --caramel-dark: #B86B32;
+      --sage-bg: #E6F4EA;
+      --sage-border: #A8D5B5;
+      --sage-text: #27673B;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--cream-bg);
+      color: var(--cocoa-dark);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px 16px;
+    }
+
+    h1, h2, .font-cute { font-family: 'Fredoka', cursive, sans-serif; }
+
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--cream-card);
+      border: 2px solid var(--cream-border);
+      border-radius: 28px;
+      padding: 26px 22px;
+      box-shadow: 0 14px 35px rgba(74, 55, 40, 0.08);
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--cream-soft);
+      border: 1.5px solid var(--cream-border);
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 6px 13px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .ticket-detected {
+      display: none;
+      background: #FFF3E2;
+      border: 1.5px dashed var(--caramel);
+      color: var(--cocoa-dark);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 9px 12px;
+      border-radius: 12px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    #reader {
+      width: 100%;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 2px dashed var(--caramel);
+      margin: 14px 0;
+      background: var(--cream-soft);
+    }
+
+    .reward-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin: 12px 0 18px;
+    }
+
+    .reward-btn {
+      background: var(--cream-soft);
+      border: 2px solid var(--cream-border);
+      border-radius: 16px;
+      padding: 13px 15px;
+      text-align: left;
+      cursor: pointer;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: var(--cocoa-dark);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.2s ease;
+    }
+
+    .reward-btn:hover {
+      background: #F2E3CC;
+    }
+
+    .reward-btn.selected {
+      background: #FFF3E2;
+      border-color: var(--caramel);
+      box-shadow: 0 4px 12px rgba(217, 138, 78, 0.16);
+    }
+
+    .reward-icon {
+      font-size: 1.55rem;
+      line-height: 1;
+    }
+
+    .reward-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .reward-name {
+      font-weight: 800;
+      font-size: 0.92rem;
+    }
+
+    .reward-desc {
+      font-size: 0.76rem;
+      color: var(--cocoa-mid);
+      margin-top: 2px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, var(--caramel), var(--caramel-dark));
+      color: #FFFDF9;
+      border: none;
+      font-family: 'Fredoka', cursive, sans-serif;
+      font-size: 1.05rem;
+      padding: 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(184, 107, 50, 0.24);
+    }
+
+    .btn-outline {
+      width: 100%;
+      background: var(--cream-soft);
+      color: var(--cocoa-dark);
+      border: 1.5px solid var(--cream-border);
+      font-weight: 700;
+      font-size: 0.86rem;
+      padding: 11px;
+      border-radius: 14px;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+
+    .status-box {
+      display: none;
+      background: var(--sage-bg);
+      border: 2px solid var(--sage-border);
+      color: var(--sage-text);
+      border-radius: 18px;
+      padding: 16px;
+      text-align: center;
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <main class="card">
+    <div style="text-align: center;">
+      <span class="badge">📲 ADMIN SCANNER • KHUSUS NAWAL</span>
+      <h1 style="font-size: 1.55rem; margin-bottom: 6px;">Scan Tiket Bunga 🌸</h1>
+      <p style="font-size: 0.86rem; color: var(--cocoa-mid); margin-bottom: 10px;">
+        Pilih dulu reward yang Bunga mau, terus klik cairkan. Layar di HP Bunga bakal otomatis berubah!
+      </p>
+    </div>
+
+    <div id="ticket-detected" class="ticket-detected">
+      🎟️ Tiket Terdeteksi: <span id="detected-code">BUNGA-NOBEGADANG-7D</span>
+    </div>
+
+    <div id="reader"></div>
+    <button type="button" class="btn-outline" onclick="startCameraScanner()">
+      📷 Nyalakan Kamera Scanner
+    </button>
+
+    <p class="font-cute" style="font-size: 1rem;">🎁 Pilih Reward untuk Bunga:</p>
+    <div class="reward-list">
+      <button type="button" class="reward-btn selected" onclick="pickReward(this, 'Promina (Cemilan Bayi Gemes) 🥣👶')">
+        <span class="reward-icon">🥣</span>
+        <span class="reward-info">
+          <span class="reward-name">Promina</span>
+          <span class="reward-desc">Cemilan gemes kesukaan si paling anti begadang</span>
+        </span>
+      </button>
+
+      <button type="button" class="reward-btn" onclick="pickReward(this, 'Cokelat SilverQueen 🍫✨')">
+        <span class="reward-icon">🍫</span>
+        <span class="reward-info">
+          <span class="reward-name">SilverQueen</span>
+          <span class="reward-desc">Cokelat manis buat nambah mood habis lulus misi</span>
+        </span>
+      </button>
+
+      <button type="button" class="reward-btn" onclick="pickReward(this, 'Cokelat Cadbury Dairy Milk 💜🍫')">
+        <span class="reward-icon">💜</span>
+        <span class="reward-info">
+          <span class="reward-name">Cadbury</span>
+          <span class="reward-desc">Cokelat lembut spesial buat Bunga</span>
+        </span>
+      </button>
+    </div>
+
+    <button id="btn-approve" class="btn-primary" onclick="approveTicket()">
+      ✅ Terima Scan &amp; Cairkan Reward
+    </button>
+
+    <button type="button" class="btn-outline" style="margin-top: 10px; font-size: 0.78rem;" onclick="resetTicket()">
+      🔄 Reset Tiket (Buat Tes Ulang)
+    </button>
+
+    <div id="result-box" class="status-box">
+      <p class="font-cute" style="font-size: 1.1rem; margin-bottom: 4px;">🎉 Berhasil Diterima Supabase!</p>
+      <p style="font-size: 0.84rem;">
+        Reward <strong id="confirmed-reward-label">Promina</strong> sudah terkirim! Halaman QR di HP Bunga sekarang udah otomatis berubah.
+      </p>
+    </div>
+  </main>
+
+  <script>
+    // ================= KONFIGURASI SUPABASE =================
+    const SUPABASE_URL = "https://bkbcucwrtxxizdmjseva.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_ccW0Hd27cCesz4tWlu9g8Q_vkIW7ZQc";
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    let currentTicketCode = "BUNGA-NOBEGADANG-7D";
+    let chosenReward = "Promina (Cemilan Bayi Gemes) 🥣👶";
+    let html5QrCode = null;
+
+    // Tangkap kode tiket kalau scan.html dibuka dari hasil scan kamera HP
+    window.addEventListener("DOMContentLoaded", () => {
+      const params = new URLSearchParams(window.location.search);
+      const ticketFromUrl = params.get("ticket");
+      if (ticketFromUrl) {
+        currentTicketCode = ticketFromUrl;
+        document.getElementById("detected-code").textContent = ticketFromUrl;
+        document.getElementById("ticket-detected").style.display = "block";
+      }
+    });
+
+    function pickReward(el, text) {
+      document.querySelectorAll(".reward-btn").forEach(b => b.classList.remove("selected"));
+      el.classList.add("selected");
+      chosenReward = text;
+    }
+
+    function startCameraScanner() {
+      if (html5QrCode) return;
+      html5QrCode = new Html5Qrcode("reader");
+      html5QrCode.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: { width: 220, height: 220 } },
+        (decodedText) => {
+          html5QrCode.stop();
+          try {
+            const urlObj = new URL(decodedText);
+            if (urlObj.searchParams.get("ticket")) {
+              currentTicketCode = urlObj.searchParams.get("ticket");
+            }
+          } catch (e) {}
+          document.getElementById("detected-code").textContent = currentTicketCode;
+          document.getElementById("ticket-detected").style.display = "block";
+        }
+      ).catch(err => {
+        alert("Izin kamera ditolak atau tidak tersedia: " + err);
+      });
+    }
+
+    async function approveTicket() {
+      const btn = document.getElementById("btn-approve");
+      btn.textContent = "⏳ Mengirim ke Supabase...";
+      btn.disabled = true;
+
+      const { error } = await sb
+        .from("reward_tickets")
+        .update({
+          is_scanned: true,
+          selected_reward: chosenReward,
+          scanned_at: new Date().toISOString()
+        })
+        .eq("ticket_code", currentTicketCode);
+
+      if (error) {
+        alert("Gagal update ke Supabase: " + error.message);
+        btn.textContent = "✅ Terima Scan & Cairkan Reward";
+        btn.disabled = false;
+        return;
+      }
+
+      btn.textContent = "✅ Tiket Sudah Sah & Terkirim!";
+      document.getElementById("confirmed-reward-label").textContent = chosenReward;
+      document.getElementById("result-box").style.display = "block";
+
+      if (typeof confetti === "function") {
+        confetti({ particleCount: 70, spread: 65, origin: { y: 0.65 } });
+      }
+    }
+
+    async function resetTicket() {
+      await sb
+        .from("reward_tickets")
+        .update({ is_scanned: false, scanned_at: null })
+        .eq("ticket_code", currentTicketCode);
+
+      document.getElementById("result-box").style.display = "none";
+      const btn = document.getElementById("btn-approve");
+      btn.disabled = false;
+      btn.textContent = "✅ Terima Scan & Cairkan Reward";
+      alert("Tiket di-reset ke belum di-scan!");
+    }
+  </script>
+</body>
+</html>
